@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AlcoSafe - Portal del Conductor</title>
+    <title>AlcoSafe - Portal del Trabajador</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/usuario.css">
 </head>
@@ -12,56 +12,70 @@
         
         <header class="encabezado-usuario d-flex justify-content-between align-items-center px-4 py-3">
             <div>
-                <h1 class="m-0 fs-4 fw-bold">AlcoSafe | Portal del Conductor</h1>
-                <small>Autocontrol preventivo de alcoholemia (Límite legal: 0.25 mg/L)</small>
+                <h1 class="m-0 fs-4 fw-bold">AlcoSafe | Control de Ingreso Laboral</h1>
+                <small>Verificación preventiva al inicio de jornada (Límite permitido: < 0.10 mg/L)</small>
             </div>
             <div class="text-end">
-                <span class="d-block fw-bold" id="usuario-nombre">Conductor</span>
-                <a href="/" class="btn btn-sm btn-outline-light mt-1">Cerrar sesión</a>
+                <span class="d-block fw-bold" id="usuario-nombre">Trabajador</span>
+                <a href="/" id="btn-logout" class="btn btn-sm btn-outline-light mt-1">Cerrar sesión</a>
             </div>
         </header>
 
         <div class="cuerpo-usuario p-4">
             
-            <div class="row g-4 align-items-center mb-4">
-                <!-- Visor LCD 16x2 -->
+            <div class="row g-4 align-items-center justify-content-center mb-4">
+                <!-- Pantalla -->
                 <div class="col-md-6 text-center">
                     <h6 class="fw-bold text-secondary mb-2">Interfaz en Dispositivo (LCD 16x2)</h6>
                     <div class="lcd-carcasa">
                         <div class="lcd-pantalla" id="lcd-texto">
-                            <div>Alcoholimetro</div>
-                            <div>Listo para prueba</div>
+                            <div>AlcoSafe Empresa</div>
+                            <div>Esperando medicion</div>
                         </div>
                     </div>
                     <div class="mt-2 small fw-bold" id="estado-alerta">
                         <span class="led-indicador led-verde" id="led-luz"></span>
-                        <span id="texto-alerta">Dispositivo en espera</span>
+                        <span id="texto-alerta">Realiza tu prueba en el equipo físico</span>
                     </div>
                 </div>
 
-                <!-- Formulario para iniciar prueba del usuario -->
+                <!-- Captura automática desde hardware -->
                 <div class="col-md-6">
                     <div class="caja-registro p-3 rounded-3">
-                        <h6 class="fw-bold mb-2">🌬️ Realizar Prueba de Alcoholímetro</h6>
-                        <p class="small text-muted mb-3">Ingresa la lectura del sensor para verificar tu estado antes de conducir.</p>
-                        <form action="/registrar-prueba" method="POST">
-                            <input type="hidden" name="id_usuario" id="input-id-usuario">
-                            <input type="hidden" name="nombreAdmin" id="input-nombre-usuario">
-                            <input type="hidden" name="tipoAdmin" value="Usuario">
-                            <input type="hidden" name="id_sensor" value="1">
-
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Lectura obtenida (mg/L):</label>
-                                <input type="number" step="0.01" min="0" max="5" name="concentracion" class="form-control" placeholder="Ej. 0.12" required>
-                            </div>
-                            <button type="submit" class="btn btn-guardar w-100 py-2">Verificar Nivel de Alcohol</button>
-                        </form>
+                        <h6 class="fw-bold mb-2">📡 Captura Automática por Dispositivo</h6>
+                        <p class="small text-muted mb-2">
+                            Por seguridad y confiabilidad del control laboral, las lecturas no se capturan manualmente desde esta cuenta.
+                        </p>
+                        <ul class="small text-muted mb-0 ps-3">
+                            <li>Mantén tu sesión iniciada con tu cuenta de trabajador.</li>
+                            <li>Sopla hacia el sensor y presiona el botón del equipo.</li>
+                            <li>Tu resultado se guardará y aparecerá automáticamente en tu historial.</li>
+                            <li><strong>En caso de un fallo, captura el resultado con una fotografia e informalo a tu encargado.</strong> </li>
+                        </ul>
                     </div>
                 </div>
             </div>
 
-            <!-- Tabla del Historial Personal -->
-            <h5 class="fw-bold mb-3">Mi Historial de Pruebas</h5>
+            <!-- Actualizar nombre y contraseña (UPDATE) -->
+            <div class="caja-registro p-3 rounded-3 mb-4">
+                <h6 class="fw-bold mb-2">✏️ Actualizar Mis Datos</h6>
+                <form id="form-actualizar-perfil" class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold mb-1">Nombre completo:</label>
+                        <input type="text" id="editar-nombre" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold mb-1">Nueva contraseña (opcional):</label>
+                        <input type="password" id="editar-contrasena" class="form-control form-control-sm" placeholder="Dejar vacío para mantener">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-guardar btn-sm w-100 py-2">Actualizar Perfil</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabla del Historial -->
+            <h5 class="fw-bold mb-3">Mi Historial de Controles de Ingreso</h5>
             <div class="table-responsive">
                 <table class="table table-hover align-middle border">
                     <thead class="table-light">
@@ -69,20 +83,20 @@
                             <th>Folio</th>
                             <th>Fecha y Hora</th>
                             <th>Concentración</th>
-                            <th>Diagnóstico</th>
+                            <th>Dictamen</th>
                             <th>Estado</th>
                         </tr>
                     </thead>
                     <tbody id="tabla-mis-pruebas">
                         <tr>
-                            <td colspan="5" class="text-center py-3">Cargando tus pruebas...</td>
+                            <td colspan="5" class="text-center py-3">Cargando tus registros...</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
             <div class="alert alert-info small mb-0 mt-3 py-2 text-center">
-                ℹ️ Instrumento de carácter exclusivamente preventivo e informativo, sin validez médica, legal o pericial.
+                Instrumento de control preventivo interno en el entorno laboral, sin validez médica o pericial.
             </div>
         </div>
     </div>
